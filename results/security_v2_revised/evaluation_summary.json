@@ -46,10 +46,10 @@
         },
         {
             "model": "xgboost",
-            "accuracy": 0.4715,
-            "macro_precision": 0.41246958202771394,
-            "macro_recall": 0.43297710132790385,
-            "macro_f1": 0.41653795998343973
+            "accuracy": 0.468,
+            "macro_precision": 0.40932614248546884,
+            "macro_recall": 0.42961717832336904,
+            "macro_f1": 0.41381768830601035
         },
         {
             "model": "svm",

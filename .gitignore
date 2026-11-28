@@ -43,4 +43,3 @@ Thumbs.db
 
 # Local log files
 *.log
-/models/security_v2_revised/random_forest.pkl
