@@ -11,3 +11,5 @@ requests==2.32.3
 sqlalchemy==2.0.32
 pytest==7.4.3
 faker==20.1.0
+gunicorn==23.0.0
+xgboost==3.2.0
