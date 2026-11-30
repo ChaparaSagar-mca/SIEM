@@ -25,6 +25,7 @@ import {
 } from '@mui/icons-material';
 
 import axios from 'axios';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://siem-9hkp.onrender.com';
 
 function SecurityLogs() {
   const [logs, setLogs] = useState([]);
@@ -40,7 +41,7 @@ function SecurityLogs() {
       setLoading(true);
       setError('');
 
-      const response = await axios.get('/api/logs', {
+      const response = await axios.get(`${API_BASE_URL}/api/logs`, {
         params: {
           page: page + 1,
           per_page: rowsPerPage

@@ -35,6 +35,7 @@ import {
 
 import { Line, Doughnut } from 'react-chartjs-2';
 import axios from 'axios';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://siem-9hkp.onrender.com';
 
 // Register Chart.js components
 ChartJS.register(
@@ -60,7 +61,7 @@ function App() {
   // Fetch ML predictions from Flask API
   const fetchMlPredictions = async () => {
     try {
-      const response = await axios.get('/api/ml-predictions');
+      const response = await axios.get(`${API_BASE_URL}/api/ml-predictions`);
       setMlPredictions(response.data.predictions || []);
       setPredictionError(null);
     } catch (err) {
@@ -74,7 +75,7 @@ function App() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get('/api/dashboard');
+        const response = await axios.get(`${API_BASE_URL}/api/dashboard`);
         setDashboardData(response.data);
         setError(null);
       } catch (err) {
