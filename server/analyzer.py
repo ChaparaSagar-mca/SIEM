@@ -23,7 +23,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = Flask(__name__, static_folder='../dashboard/build', static_url_path='')
-CORS(app, origins=["http://localhost:3000", "http://localhost:5000"])
+CORS(app, origins=["http://localhost:3000", "http://localhost:5000","https://siem-lite-frontend.onrender.com"])
 
 # Global variables
 log_collector = None
