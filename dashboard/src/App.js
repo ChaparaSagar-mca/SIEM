@@ -35,7 +35,9 @@ import {
 
 import { Line, Doughnut } from 'react-chartjs-2';
 import axios from 'axios';
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://siem-9hkp.onrender.com';
+
+const API_BASE_URL =
+  process.env.REACT_APP_API_URL || 'https://siem-9hkp.onrender.com';
 
 // Register Chart.js components
 ChartJS.register(
@@ -52,16 +54,33 @@ ChartJS.register(
 
 function App() {
   const [dashboardData, setDashboardData] = useState(null);
+  const [totalLogs, setTotalLogs] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const [mlPredictions, setMlPredictions] = useState([]);
   const [predictionError, setPredictionError] = useState(null);
 
+  // Fetch total logs from the logs API
+  const fetchTotalLogs = async () => {
+    try {
+      const response = await axios.get(
+        `${API_BASE_URL}/api/logs`
+      );
+
+      setTotalLogs(response.data.total ?? 0);
+    } catch (err) {
+      console.error('Total logs API error:', err);
+    }
+  };
+
   // Fetch ML predictions from Flask API
   const fetchMlPredictions = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/api/ml-predictions`);
+      const response = await axios.get(
+        `${API_BASE_URL}/api/ml-predictions`
+      );
+
       setMlPredictions(response.data.predictions || []);
       setPredictionError(null);
     } catch (err) {
@@ -70,12 +89,14 @@ function App() {
     }
   };
 
-  
   // Fetch dashboard data and refresh periodically
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(`${API_BASE_URL}/api/dashboard`);
+        const response = await axios.get(
+          `${API_BASE_URL}/api/dashboard`
+        );
+
         setDashboardData(response.data);
         setError(null);
       } catch (err) {
@@ -86,16 +107,21 @@ function App() {
       }
     };
 
+    // Initial API calls
     fetchData();
+    fetchTotalLogs();
     fetchMlPredictions();
 
+    // Refresh all data every 30 seconds
     const interval = setInterval(() => {
       fetchData();
+      fetchTotalLogs();
       fetchMlPredictions();
     }, 30000);
 
     return () => clearInterval(interval);
   }, []);
+
   // Alert distribution chart
   const alertChartData = {
     labels: ['High', 'Medium', 'Low'],
@@ -186,14 +212,29 @@ function App() {
 
       <Grid container spacing={3}>
 
-        {/* Statistics Cards */}
+        {/* Total Logs Card */}
+        <Grid item xs={12} sm={6} md={2.4}>
+          <Card sx={{ bgcolor: '#e3f2fd', height: '100%' }}>
+            <CardContent>
+              <Typography variant="h6" color="textSecondary">
+                Total Logs
+              </Typography>
 
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ bgcolor: '#f3e5f5' }}>
+              <Typography variant="h3" sx={{ color: '#1976d2' }}>
+                {totalLogs}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Total Alerts Card */}
+        <Grid item xs={12} sm={6} md={2.4}>
+          <Card sx={{ bgcolor: '#f3e5f5', height: '100%' }}>
             <CardContent>
               <Typography variant="h6" color="textSecondary">
                 Total Alerts
               </Typography>
+
               <Typography variant="h3" color="primary">
                 {dashboardData?.alerts.total || 0}
               </Typography>
@@ -201,12 +242,14 @@ function App() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ bgcolor: '#e8f5e8' }}>
+        {/* Processing Success Rate Card */}
+        <Grid item xs={12} sm={6} md={2.4}>
+          <Card sx={{ bgcolor: '#e8f5e8', height: '100%' }}>
             <CardContent>
               <Typography variant="h6" color="textSecondary">
-               Processing Success Rate
+                Processing Success Rate
               </Typography>
+
               <Typography variant="h3" color="success.main">
                 {dashboardData?.logs?.success_rate ?? 0}%
               </Typography>
@@ -214,35 +257,37 @@ function App() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
-  <Card sx={{ bgcolor: '#fff3e0' }}>
-    <CardContent>
-      <Typography variant="h6" color="textSecondary">
-        Processing Attempts
-      </Typography>
-      <Typography variant="h3" color="warning.main">
-        {dashboardData?.logs?.total_attempts ?? 0}
-      </Typography>
-    </CardContent>
-  </Card>
-</Grid>
+        {/* Processing Attempts Card */}
+        <Grid item xs={12} sm={6} md={2.4}>
+          <Card sx={{ bgcolor: '#fff3e0', height: '100%' }}>
+            <CardContent>
+              <Typography variant="h6" color="textSecondary">
+                Processing Attempts
+              </Typography>
 
-        
-<Grid item xs={12} sm={6} md={3}>
-  <Card sx={{ bgcolor: '#fff3e0' }}>
-    <CardContent>
-      <Typography variant="h6" color="textSecondary">
-        Predicted Threat Events
-      </Typography>
-      <Typography variant="h3" color="warning.main">
-        {dashboardData?.threats?.predicted_threat_events ?? 0}
-      </Typography>
-    </CardContent>
-  </Card>
-</Grid>
+              <Typography variant="h3" color="warning.main">
+                {dashboardData?.logs?.total_attempts ?? 0}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Predicted Threat Events Card */}
+        <Grid item xs={12} sm={6} md={2.4}>
+          <Card sx={{ bgcolor: '#fff3e0', height: '100%' }}>
+            <CardContent>
+              <Typography variant="h6" color="textSecondary">
+                Predicted Threat Events
+              </Typography>
+
+              <Typography variant="h3" color="warning.main">
+                {dashboardData?.threats?.predicted_threat_events ?? 0}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
 
         {/* Alert Distribution Chart */}
-
         <Grid item xs={12} md={6}>
           <Paper sx={{ p: 3 }}>
             <Typography variant="h6" gutterBottom>
@@ -265,7 +310,6 @@ function App() {
         </Grid>
 
         {/* Log Processing Timeline */}
-
         <Grid item xs={12} md={6}>
           <Paper sx={{ p: 3 }}>
             <Typography variant="h6" gutterBottom>
@@ -282,7 +326,6 @@ function App() {
         </Grid>
 
         {/* Five ML Model Predictions */}
-
         <Grid item xs={12}>
           <Paper sx={{ p: 3 }}>
             <Typography variant="h6" gutterBottom>
@@ -319,7 +362,7 @@ function App() {
                       <TableRow key={prediction.id}>
                         <TableCell>{prediction.ip}</TableCell>
 
-                                                <TableCell>
+                        <TableCell>
                           {prediction.timestamp
                             ? (() => {
                                 const parsedDate = new Date(
@@ -335,6 +378,7 @@ function App() {
                               })()
                             : 'N/A'}
                         </TableCell>
+
                         {[
                           prediction.random_forest,
                           prediction.xgboost,
@@ -368,7 +412,6 @@ function App() {
         </Grid>
 
         {/* Recent Alerts */}
-
         <Grid item xs={12}>
           <Paper sx={{ p: 3 }}>
             <Typography variant="h6" gutterBottom>
@@ -392,16 +435,18 @@ function App() {
                 </Typography>
 
                 <Typography variant="caption" color="textSecondary">
-  {alert.created_at
-    ? new Date(alert.created_at.replace(' ', 'T') + 'Z').toLocaleString()
-    : 'Timestamp unavailable'}
-</Typography>
+                  {alert.created_at
+                    ? new Date(
+                        alert.created_at.replace(' ', 'T') + 'Z'
+                      ).toLocaleString()
+                    : 'Timestamp unavailable'}
+                </Typography>
               </Alert>
             ))}
           </Paper>
         </Grid>
 
-            </Grid>
+      </Grid>
 
       {/* Security Logs Section */}
       <SecurityLogs />
