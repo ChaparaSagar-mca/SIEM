@@ -121,20 +121,6 @@ The backend calculates the metric from recorded processing outcomes:
 \times 100
 \]
 
-Where:
-
-\[
-\text{Total Attempts} = \text{Successful Attempts} + \text{Failed Attempts}
-\]
-
-For example, if 90 processing attempts succeed and 10 fail:
-
-\[
-\frac{90}{100}\times100 = 90\%
-\]
-
-The dashboard obtains these values from the `processing_results` table. Duplicate event fingerprints are skipped and are not counted as new processing attempts.
-
 **Interpretation:** A high processing success rate indicates that the SIEM pipeline is handling records reliably. It does not mean that the environment is free from threats. A system can have a 100% processing success rate while detecting many suspicious events.
 
 ## Security Detection
